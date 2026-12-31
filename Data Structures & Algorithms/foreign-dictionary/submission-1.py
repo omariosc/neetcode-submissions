@@ -1,35 +1,25 @@
+from collections import deque
 class Solution:
-    def foreignDictionary(self, words: List[str]) -> str:
-        letters = set("".join(words))
-
-        adjList = {letter: set() for letter in letters}
-        
-        for i in range(len(words) - 1):
-            w1, w2 = words[i], words[i+1]
-            minLen = min(len(w1), len(w2))
-            if len(w1) > len(w2) and w1[:minLen] == w2[:minLen]:
-                return ""
-            for j in range(minLen):
-                if w1[j] != w2[j]:
-                    adjList[w1[j]].add(w2[j])
+    def foreignDictionary(self,words):
+        adj={c:set() for word in words for c in word}
+        indegree={c:0 for c in adj}
+        for a,b in zip(words,words[1:]):
+            for x,y in zip(a,b):
+                if x!=y:
+                    if y not in adj[x]:
+                        adj[x].add(y)
+                        indegree[y]+=1
                     break
-
-        topSort, visited = [], {} # False = visiting, True = visited
-        def dfs(letter):
-            if letter in visited:
-                return visited[letter]
-            
-            visited[letter] = False
-            for neighbour in adjList[letter]:
-                if not dfs(neighbour):
-                    return False
-            
-            visited[letter] = True
-            topSort.append(letter)
-            return True
-
-        for letter in sorted(adjList.keys(), reverse=True):
-            if not dfs(letter):
-                return ""
-
-        return "".join(topSort[::-1])
+            else:
+                if len(a)>len(b):
+                    return ''
+        queue=deque(c for c in indegree if indegree[c]==0)
+        res=[]
+        while queue:
+            c=queue.popleft()
+            res.append(c)
+            for neighbor in adj[c]:
+                indegree[neighbor]-=1
+                if indegree[neighbor]==0:
+                    queue.append(neighbor)
+        return ''.join(res) if len(res)==len(adj) else ''
